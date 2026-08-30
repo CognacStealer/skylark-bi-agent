@@ -149,6 +149,19 @@ The board mirrors the source; cleaning happens in versioned, tested code.
 From the board URL — `https://your-team.monday.com/boards/1234567890` → the ID
 is `1234567890`.
 
+The boards provisioned for this project are:
+
+| Board | ID |
+|---|---|
+| Deals | `5030971687` |
+| Work Orders | `5030971688` |
+
+Both were created through the monday.com API with **Text** columns for every
+money, date, sector and quantity field, so no value was coerced on import. The
+two repeated header rows in the source survive as ordinary items — which is the
+point: the agent detects and drops them at normalisation time, and you can see
+them on the board.
+
 ### 5. Verify
 
 ```bash
