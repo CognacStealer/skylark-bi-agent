@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+.streamlit/secrets.toml
+.DS_Store
+
+# Skylark's source data is not ours to redistribute; see README.
+*.xlsx
+
+# Generated output containing real (masked) business figures
+sample_brief.md
