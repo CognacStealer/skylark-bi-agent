@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import os
 import traceback
+import uuid
 
 import streamlit as st
 
-from agent.bi_agent import Agent
+from agent.graph import Agent
 from agent.brief import generate as generate_brief
 from agent.store import Store
 
@@ -73,7 +74,8 @@ def main():
 
     if "messages" not in st.session_state:
         st.session_state.messages = []   # display log
-        st.session_state.history = []    # API history
+        # Conversation memory lives in the graph's checkpointer, keyed by thread.
+        st.session_state.thread_id = str(uuid.uuid4())
 
     if not os.environ.get("LLM_API_KEY"):
         st.error("`LLM_API_KEY` is not set — the agent cannot answer questions. "
@@ -130,7 +132,8 @@ def main():
                         status.code(payload["sql"], language="sql")
 
                 try:
-                    out = get_agent().ask(prompt, st.session_state.history, on_event)
+                    out = get_agent().ask(prompt, on_event=on_event,
+                                          thread_id=st.session_state.thread_id)
                 except Exception as e:
                     status.update(label="Failed", state="error")
                     st.error("Something went wrong: " + str(e))
@@ -144,11 +147,6 @@ def main():
                 st.session_state.messages.append(
                     {"role": "assistant", "content": out["text"],
                      "queries": out["queries"]})
-                # Keep the API history short: the schema and quality report are
-                # re-sent in the system prompt each turn anyway.
-                st.session_state.history = ([{"role": "user", "content": prompt},
-                                             {"role": "assistant", "content": out["text"]}]
-                                            + st.session_state.history)[:8]
 
 
 if __name__ == "__main__":
