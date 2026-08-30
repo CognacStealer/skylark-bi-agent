@@ -68,17 +68,22 @@ class Store:
             return src.fetch_board(deals_board), src.fetch_board(wo_board), "monday.com"
 
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        deals_path = os.environ.get("DEALS_XLSX", os.path.join(root, "deals.xlsx"))
-        wo_path = os.environ.get("WORK_ORDERS_XLSX", os.path.join(root, "workorders.xlsx"))
-        if not (os.path.exists(deals_path) and os.path.exists(wo_path)):
-            raise MondayError(
-                "No data source available. Set MONDAY_API_TOKEN plus "
-                "MONDAY_DEALS_BOARD_ID and MONDAY_WORK_ORDERS_BOARD_ID, or "
-                "place deals.xlsx and workorders.xlsx in the project root."
-            )
-        return (ExcelSource(deals_path, header_row=0).fetch_board(),
-                ExcelSource(wo_path, header_row=1).fetch_board(),
-                "local workbook (offline mode)")
+        # Real workbooks if present locally, otherwise the committed synthetic
+        # demo set -- which is what a public deployment reads before monday.com
+        # is configured, since the real data is not ours to redistribute.
+        for folder, label in ((root, "local workbook (offline mode)"),
+                              (os.path.join(root, "demo"), "synthetic demo data")):
+            deals_path = os.environ.get("DEALS_XLSX", os.path.join(folder, "deals.xlsx"))
+            wo_path = os.environ.get("WORK_ORDERS_XLSX",
+                                     os.path.join(folder, "workorders.xlsx"))
+            if os.path.exists(deals_path) and os.path.exists(wo_path):
+                return (ExcelSource(deals_path, header_row=0).fetch_board(),
+                        ExcelSource(wo_path, header_row=1).fetch_board(), label)
+        raise MondayError(
+            "No data source available. Set MONDAY_API_TOKEN plus "
+            "MONDAY_DEALS_BOARD_ID and MONDAY_WORK_ORDERS_BOARD_ID, or place "
+            "deals.xlsx and workorders.xlsx in the project root."
+        )
 
     # -- public ------------------------------------------------------------
 

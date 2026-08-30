@@ -42,10 +42,10 @@ def sidebar(store):
         try:
             snap = store.get()
             st.caption(store.status())
-            if snap.source.startswith("local"):
-                st.info("Offline mode — reading the bundled workbooks. Set "
-                        "`MONDAY_API_TOKEN` and the two board IDs to query "
-                        "monday.com live.", icon="💤")
+            if not snap.source.startswith("monday"):
+                st.info("Not connected to monday.com — reading " + snap.source
+                        + ". Set `MONDAY_API_TOKEN` and the two board IDs to "
+                          "query the live boards.", icon="💤")
             if snap.warning:
                 st.warning(snap.warning, icon="⚠️")
             if snap.clock.is_stale:
@@ -75,10 +75,10 @@ def main():
         st.session_state.messages = []   # display log
         st.session_state.history = []    # API history
 
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        st.error("`ANTHROPIC_API_KEY` is not set — the agent cannot answer questions. "
-                 "The Leadership Brief below still works, since it is computed "
-                 "entirely in SQL.")
+    if not os.environ.get("LLM_API_KEY"):
+        st.error("`LLM_API_KEY` is not set — the agent cannot answer questions. "
+                 "Get a free key at console.groq.com. The Leadership Brief below "
+                 "still works, since it is computed entirely in SQL.")
 
     tab_chat, tab_brief = st.tabs(["Chat", "Leadership brief"])
 

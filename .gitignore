@@ -9,6 +9,7 @@ venv/
 
 # Skylark's source data is not ours to redistribute; see README.
 *.xlsx
+!demo/*.xlsx
 
 # Generated output containing real (masked) business figures
 sample_brief.md

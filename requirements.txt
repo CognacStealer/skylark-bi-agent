@@ -1,4 +1,4 @@
-anthropic>=0.75.0
+openai>=1.40.0
 streamlit>=1.40.0
 requests>=2.31.0
 python-dateutil>=2.9.0

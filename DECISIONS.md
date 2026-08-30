@@ -64,12 +64,23 @@ pre-cleaned.** See trade-off T4.
 
 ## 3. Trade-offs
 
+**T0 — Open-weights models over a frontier API.**
+The agent runs Llama 3.3 70B on Groq's free tier through an OpenAI-compatible
+client, so the hosted prototype costs nothing to operate and can be re-pointed
+at Together, OpenRouter or a local Ollama by changing three environment
+variables. A 70B model is a weaker analyst than a frontier model but an equally
+good SQL writer, and the architecture deliberately confines it to that role.
+The cost is reliability at tool use, bought back with exact categorical values
+in the schema, an error-feedback retry, and a nudge when the model tries to
+answer without querying.
+
 **T1 — LLM-authored SQL over a fixed analysis toolkit.**
 A fixed set of functions (`pipeline_by_sector()`, etc.) is more predictable,
 but it pre-decides which questions a founder may ask, and the first
 unanticipated question returns nothing. I chose text-to-SQL against a
 normalised SQLite database, with the LLM never seeing raw rows and never
-performing arithmetic. Guardrails: read-only connection, single-`SELECT`
+performing arithmetic — which is also what makes a smaller open model viable
+here. Guardrails: read-only connection, single-`SELECT`
 validation, auto-`LIMIT`, statement timeout, and one error-feedback retry that
 resolves most malformed queries without prompt tuning.
 
@@ -112,7 +123,7 @@ them. It raises rather than warns.
 Not a chart generator — a **weekly board-ready briefing** the founder can
 paste into an update with no further editing, generated from live data in its
 own tab and exportable as Markdown. Every number in it is computed in SQL, so
-it is reproducible and needs no Claude API key:
+it is reproducible and needs no model API key:
 
 1. **Pipeline** — open value by stage group and sector, with median beside
    every total, because concentration makes means meaningless here (the
